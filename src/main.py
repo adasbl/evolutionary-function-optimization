@@ -8,22 +8,22 @@ import numpy as np
 from benchmarks import BENCHMARKS, sphere
 
 
-# Konfiguracja eksperymentu. Jedna funkcja: np. ("b",). Jeden wymiar: np. (2,).
+# Konfiguracja eksperymentu. Jedna funkcja: np. ("b",). Jeden wymiar: np. (2,)
 SELECTED_BENCHMARKS = ("a")
 DIMENSIONS = (2, 10, 30)
 RUN_COUNT = 30
 RANDOM_SEED = 1000
 SHOW_PLOTS = True
-COMPARE_SPHERE_MUTATION = True  # Dodatkowa seria dla Sphere przy n = 30.
+COMPARE_SPHERE_MUTATION = True  # Dodatkowa seria dla Sphere przy n = 30
 
 POPULATION_SIZE = 60
 GENERATIONS = 300
 TOURNAMENT_SIZE = 3
 CROSSOVER_PROBABILITY = 0.9
-MUTATION_PROBABILITY = None  # None daje 1/n, liczba ustala szansę na gen.
-# Skale referencyjne dla Sphere, przeliczane względem szerokości dziedziny.
+MUTATION_PROBABILITY = None  # None daje 1/n, liczba ustala szansę na gen
+# Skale referencyjne dla Sphere, przeliczane względem szerokości dziedziny
 SIGMA_START, SIGMA_END = 0.5, 0.001
-# Szansa szerokiego kroku pod warunkiem, że gen został wybrany do mutacji.
+# Szansa szerokiego kroku pod warunkiem, że gen został wybrany do mutacji
 EXPLORATION_PROBABILITIES = {"c": 0.10, "f": 0.25}
 EXPLORATION_SIGMA_FRACTION = 0.5
 SNAPSHOT_GENERATIONS = (0, 5, 25, GENERATIONS)
