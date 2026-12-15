@@ -9,10 +9,10 @@ from benchmarks import BENCHMARKS, sphere
 
 
 # Konfiguracja eksperymentu. Jedna funkcja: np. ("b",). Jeden wymiar: np. (2,).
-SELECTED_BENCHMARKS = ("a", "b", "c", "d", "e", "f")
+SELECTED_BENCHMARKS = ("a")
 DIMENSIONS = (2, 10, 30)
 RUN_COUNT = 30
-RANDOM_SEED = 42
+RANDOM_SEED = 1000
 SHOW_PLOTS = True
 COMPARE_SPHERE_MUTATION = True  # Dodatkowa seria dla Sphere przy n = 30.
 
@@ -82,18 +82,17 @@ def run_ga(
                 alpha = rng.random()
                 child = alpha * first + (1 - alpha) * second
 
-            # Każdy gen ma własne losowanie decyzji o mutacji.
+            # mutacja
             mutated = rng.random(dimension) < mutation_probability
             mutation_count = mutated.sum()
             scale = sigma
+            #szeroki krok mutacji dla funkcji c i f
             if exploration_probability > 0:
-                # Szeroki krok ułatwia przejście między odległymi minimami lokalnymi.
                 wide_steps = rng.random(mutation_count) < exploration_probability
                 scale = np.where(wide_steps, wide_scales[mutated], sigma)
             child[mutated] += rng.normal(0, scale, size=mutation_count)
             next_population[index] = child
 
-        # Ocena elity jest już znana. Obliczamy f tylko dla potomków.
         offspring = next_population[1:]
         np.clip(offspring, lower, upper, out=offspring)
         next_scores = np.empty_like(scores)
