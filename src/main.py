@@ -46,13 +46,21 @@ def select_parent(population, scores, rng):
 def run_ga(
     dimension, rng, *, objective=sphere, bounds=(LOWER, UPPER),
     sigma_start=SIGMA_START, sigma_end=SIGMA_END, exploration_probability=0.0,
+    population_size=None, generations=None,
 ):
-    """Minimalizuj funkcję, która zwraca jedną ocenę dla każdego wiersza populacji."""
+    """Minimize an objective that returns one score per population row."""
     lower, upper = bounds
-    population = rng.uniform(lower, upper, size=(POPULATION_SIZE, dimension))
+    population_size = POPULATION_SIZE if population_size is None else population_size
+    snapshot_generations = SNAPSHOT_GENERATIONS
+    if generations is not None:
+        snapshot_generations = (*snapshot_generations, generations)
+    else:
+        generations = GENERATIONS
+
+    population = rng.uniform(lower, upper, size=(population_size, dimension))
     scores = np.asarray(objective(population), dtype=float)
     mutation_probability = 1 / dimension if MUTATION_PROBABILITY is None else MUTATION_PROBABILITY
-    mutation_scales = np.geomspace(sigma_start, sigma_end, GENERATIONS)
+    mutation_scales = np.geomspace(sigma_start, sigma_end, generations)
     wide_scales = np.broadcast_to(
         EXPLORATION_SIGMA_FRACTION * (np.asarray(upper) - lower), (dimension,)
     )
@@ -67,7 +75,7 @@ def run_ga(
         next_population = np.empty_like(population)
         next_population[0] = population[elite_index]
 
-        for index in range(1, POPULATION_SIZE):
+        for index in range(1, population_size):
             first = select_parent(population, scores, rng)
             second = select_parent(population, scores, rng)
 
@@ -96,15 +104,18 @@ def run_ga(
 
         best_history.append(scores.min())
         mean_history.append(scores.mean())
-        if generation in SNAPSHOT_GENERATIONS:
+        if generation in snapshot_generations:
             snapshots[generation] = population.copy()
 
     best_point = population[np.argmin(scores)].copy()
     return best_point, best_history, mean_history, snapshots
 
 
-def run_trials(dimension, *, benchmark_key="a", sigma_end=SIGMA_END):
-    """Uruchom algorytm z osobnym strumieniem losowym dla każdego przebiegu."""
+def run_trials(
+    dimension, *, benchmark_key="a", sigma_end=SIGMA_END,
+    population_size=None, generations=None, run_count=None,
+):
+    """Run the algorithm with a separate random stream for each trial."""
     benchmark = BENCHMARKS[benchmark_key]
     lower, upper = benchmark.bounds
     domain_scale = (upper - lower) / (UPPER - LOWER)
@@ -116,8 +127,9 @@ def run_trials(dimension, *, benchmark_key="a", sigma_end=SIGMA_END):
             objective=benchmark.objective, bounds=benchmark.bounds,
             sigma_start=SIGMA_START * domain_scale, sigma_end=sigma_end * domain_scale,
             exploration_probability=EXPLORATION_PROBABILITIES.get(benchmark_key, 0.0),
+            population_size=population_size, generations=generations,
         )
-        for seed in seeds.spawn(RUN_COUNT)
+        for seed in seeds.spawn(RUN_COUNT if run_count is None else run_count)
     ]
 
 
