@@ -53,7 +53,7 @@ def plot_populations(snapshots, benchmark, *, run_number):
     rows = (len(snapshots) + columns - 1) // columns
     fig, axes = plt.subplots(rows, columns, figsize=(9, 3.5 * rows), layout="constrained")
     axes = np.atleast_1d(axes).ravel()
-    fig.suptitle(f"{benchmark.name}: populacja dla n=2 (przebieg {run_number}, blisko mediany)")
+    fig.suptitle(f"{benchmark.name}: populacja dla n=2 (przebieg {run_number})")
     lower, upper = benchmark.bounds
     optimum = benchmark.optimum_coordinate
     full_grid = contour_grid(benchmark.objective, lower, upper)

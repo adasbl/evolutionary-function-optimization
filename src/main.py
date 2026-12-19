@@ -1,30 +1,25 @@
-"""Eksperyment z algorytmem genetycznym dla podpunktów 3a–f."""
-
 from dataclasses import dataclass
 import sys
-
 import numpy as np
-
 from benchmarks import BENCHMARKS, sphere
 
 
-# Konfiguracja eksperymentu. Jedna funkcja: np. ("b",). Jeden wymiar: np. (2,)
-SELECTED_BENCHMARKS = ("a")
-DIMENSIONS = (2, 10, 30)
+# Konfiguracja eksperymentu.
+SELECTED_BENCHMARKS = ("a",)
+DIMENSIONS = (2,)
 RUN_COUNT = 30
 RANDOM_SEED = 1000
 SHOW_PLOTS = True
-COMPARE_SPHERE_MUTATION = True  # Dodatkowa seria dla Sphere przy n = 30
-
 POPULATION_SIZE = 60
 GENERATIONS = 300
 TOURNAMENT_SIZE = 3
 CROSSOVER_PROBABILITY = 0.9
-MUTATION_PROBABILITY = None  # None daje 1/n, liczba ustala szansę na gen
-# Skale referencyjne dla Sphere, przeliczane względem szerokości dziedziny
+MUTATION_PROBABILITY = None  
 SIGMA_START, SIGMA_END = 0.5, 0.001
 # Szansa szerokiego kroku pod warunkiem, że gen został wybrany do mutacji
-EXPLORATION_PROBABILITIES = {"c": 0.10, "f": 0.25}
+EXPLORATION_PROBABILITIES = {"c": 0.10, "f": 0.25} 
+# EXPLORATION_PROBABILITIES = {"c": 0.25, "d": 0.12, "e": 0.12, "f": 0.45}
+# EXPLORATION_PROBABILITIES = {"b": 0.08, "c": 0.30, "d": 0.10, "e": 0.25, "f": 0.60}
 EXPLORATION_SIGMA_FRACTION = 0.5
 SNAPSHOT_GENERATIONS = (0, 5, 25, GENERATIONS)
 
@@ -76,7 +71,6 @@ def run_ga(
             first = select_parent(population, scores, rng)
             second = select_parent(population, scores, rng)
 
-            # Kopia chroni rodzica przed zmianą podczas mutacji.
             child = first.copy()
             if rng.random() < CROSSOVER_PROBABILITY:
                 alpha = rng.random()
@@ -86,7 +80,7 @@ def run_ga(
             mutated = rng.random(dimension) < mutation_probability
             mutation_count = mutated.sum()
             scale = sigma
-            #szeroki krok mutacji dla funkcji c i f
+            # szeroki krok mutacji dla wybranych funkcji
             if exploration_probability > 0:
                 wide_steps = rng.random(mutation_count) < exploration_probability
                 scale = np.where(wide_steps, wide_scales[mutated], sigma)
@@ -114,8 +108,7 @@ def run_trials(dimension, *, benchmark_key="a", sigma_end=SIGMA_END):
     benchmark = BENCHMARKS[benchmark_key]
     lower, upper = benchmark.bounds
     domain_scale = (upper - lower) / (UPPER - LOWER)
-    # Podpunkt a zachowuje sekwencje użyte w sprawozdaniu o Sphere.
-    spawn_key = () if benchmark_key == "a" else (ord(benchmark_key),)
+    spawn_key = (ord(benchmark_key),)
     seeds = np.random.SeedSequence([RANDOM_SEED, dimension], spawn_key=spawn_key)
     return [
         run_ga(
@@ -135,7 +128,7 @@ def summarize_trials(trials):
     final_scores = best_histories[:, -1]
     winner = final_scores.argmin()
     representative = np.abs(final_scores - np.median(final_scores)).argmin()
-    # Warstwice korzystają z jednej rzeczywistej populacji z typowego przebiegu.
+    # Warstwice dla n=2 są rysowane dla przebiegu najbliższego mediany
     return TrialSummary(
         final_scores=final_scores,
         best_point=points[winner],
@@ -182,17 +175,6 @@ def run_benchmark(benchmark_key, *, plots=None):
                     summary.representative_snapshots, benchmark,
                     run_number=summary.representative_run,
                 )
-        if benchmark_key == "a" and dimension == 30 and COMPARE_SPHERE_MUTATION:
-            print(f"\nn = 30, stała skala mutacji σ = {SIGMA_START:g}", flush=True)
-            comparison = summarize_trials(run_trials(dimension, sigma_end=SIGMA_START))
-            print_summary(comparison)
-            wins = np.count_nonzero(summary.final_scores < comparison.final_scores)
-            print(f"Wynik lepszy przy malejącej skali mutacji: {wins}/{RUN_COUNT} par.")
-            if plots is not None:
-                plots.plot_mutation_comparison(
-                    summary.mean_best_history, comparison.mean_best_history,
-                    sigma_start=SIGMA_START, sigma_end=SIGMA_END, run_count=RUN_COUNT,
-                )
     if plots is not None:
         plots.plot_convergence(histories, benchmark_name=benchmark.name, run_count=RUN_COUNT)
 
@@ -200,8 +182,6 @@ def run_benchmark(benchmark_key, *, plots=None):
 def main():
     if not SELECTED_BENCHMARKS or set(SELECTED_BENCHMARKS).difference(BENCHMARKS):
         raise ValueError("SELECTED_BENCHMARKS musi zawierać podpunkty z zakresu a–f.")
-    if not DIMENSIONS or min(DIMENSIONS) < 2:
-        raise ValueError("DIMENSIONS musi zawierać wymiary co najmniej 2.")
     if RUN_COUNT < 2:
         raise ValueError("RUN_COUNT musi wynosić co najmniej 2 do obliczenia odchylenia próby.")
 
