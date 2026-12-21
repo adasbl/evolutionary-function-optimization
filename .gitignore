@@ -9,3 +9,7 @@ venv/
 
 # Local agent instructions
 AGENTS.md
+
+# Microsoft Word temporary files
+~$*
+~WRL*.tmp
